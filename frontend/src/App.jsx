@@ -9,12 +9,11 @@ import ResourcesView from "./components/ResourcesView";
 import RequestResourcesView from "./components/RequestResourcesView";
 import ReportDisasterView from "./components/ReportDisasterView";
 import StatisticsView from "./components/StatisticsView";
-
 const navigation = [
   ["⌂", "Dashboard"],
   ["📍", "Disaster Map"],
   ["▤", "Disaster Records"],
-  ["📦", "Resources"],
+  ["▣", "Resources"],
   ["⚠", "Report Disaster"],
   ["♡", "Request Resources"],
   ["♧", "Volunteers"],
@@ -24,7 +23,6 @@ const navigation = [
 function App() {
   const [activePage, setActivePage] = useState("Dashboard");
   const [search, setSearch] = useState("");
-
   const [stats, setStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
   const [statsError, setStatsError] = useState(null);
@@ -32,6 +30,7 @@ function App() {
   const fetchDashboardStats = () => {
     setStatsLoading(true);
     setStatsError(null);
+
     getStats()
       .then((data) => {
         setStats(data);
@@ -49,6 +48,7 @@ function App() {
 
   const handleGlobalSearch = (e) => {
     e.preventDefault();
+
     if (search.trim()) {
       setActivePage("Disaster Records");
     }
@@ -56,11 +56,14 @@ function App() {
 
   return (
     <div className="app">
-      {/* Sidebar Navigation */}
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-logo">✚</div>
-          <h2>Disaster<br />Resource Tracker</h2>
+          <div className="brand-logo">+</div>
+          <h2>
+            Disaster
+            <br />
+            Resource Tracker
+          </h2>
           <p>Be Prepared. Be Safe.</p>
         </div>
 
@@ -78,21 +81,23 @@ function App() {
         </nav>
 
         <div className="sidebar-footer">
-          <div className="india-symbol">🇮🇳</div>
-          <p>Together for a<br />Safer India</p>
+          <div className="india-symbol">India</div>
+          <p>
+            Together for a
+            <br />
+            Safer India
+          </p>
         </div>
       </aside>
 
-      {/* Main Content Area */}
       <main className="main-content">
-        {/* Top Header Bar */}
         <header className="topbar">
           <form onSubmit={handleGlobalSearch} className="search-box">
             <span>⌕</span>
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search historical records, causes, states..."
+              placeholder="Search records, causes, states..."
             />
           </form>
 
@@ -111,21 +116,23 @@ function App() {
                 "♧"
               )}
             </button>
+
             <button className="profile">
-              👤 <span>Admin Officer</span>
+              <span>Admin Officer</span>
             </button>
           </div>
         </header>
 
-        {/* Hero Section Banner */}
         <section className="hero">
           <div className="hero-content">
-            <span className="hero-tag">INDIA EMERGENCY MANAGEMENT</span>
+            <span className="hero-tag">
+              INDIA EMERGENCY MANAGEMENT
+            </span>
             <h1>Disaster Resource Tracker</h1>
             <h2>Real-Time Insights. Faster Relief.</h2>
             <p>
-              Integrated multi-dataset monitoring, risk assessment heuristic scoring,
-              and real-time relief inventory coordination across India.
+              Monitor disaster incidents, assess regional risks, and
+              coordinate relief resources across India.
             </p>
 
             <button
@@ -137,14 +144,13 @@ function App() {
           </div>
         </section>
 
-        {/* Dynamic Page Views */}
         {activePage === "Dashboard" && (
           <DashboardView
             stats={stats}
             loading={statsLoading}
             error={statsError}
             onRetry={fetchDashboardStats}
-            onNavigate={(pageName) => setActivePage(pageName)}
+            onNavigate={setActivePage}
           />
         )}
 
@@ -156,9 +162,7 @@ function App() {
           <DisasterMapView initialSearch={search} />
         )}
 
-        {activePage === "Resources" && (
-          <ResourcesView />
-        )}
+        {activePage === "Resources" && <ResourcesView />}
 
         {activePage === "Request Resources" && (
           <RequestResourcesView />
@@ -168,63 +172,95 @@ function App() {
           <ReportDisasterView />
         )}
 
-        {activePage === "Statistics" && (
-          <StatisticsView />
-        )}
+        {activePage === "Statistics" && <StatisticsView />}
 
         {activePage === "Volunteers" && (
           <section className="panel" style={{ minHeight: "450px" }}>
             <div className="panel-heading">
               <div>
-                <h2>♧ Community Volunteers & Response Network</h2>
-                <p style={{ color: "#64748b", fontSize: "13px", marginTop: "4px" }}>
-                  Civil defense volunteers, disaster response coordinators, and grassroots helpers.
+                <h2>Community Volunteers & Response Network</h2>
+                <p
+                  style={{
+                    color: "#64748b",
+                    fontSize: "13px",
+                    marginTop: "4px",
+                  }}
+                >
+                  Information about volunteers and emergency response teams.
                 </p>
               </div>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "16px", marginTop: "20px" }}>
-              <div style={{ background: "#f8fafc", padding: "20px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
-                <span style={{ fontSize: "28px" }}>🦺</span>
-                <h3 style={{ marginTop: "10px", fontSize: "16px" }}>First Responders Network</h3>
-                <p style={{ fontSize: "13px", color: "#64748b", marginTop: "6px" }}>
-                  Trained local volunteers available on short notice for swift-water rescue and evacuation assistance.
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+                gap: "16px",
+                marginTop: "20px",
+              }}
+            >
+              <div className="volunteer-card">
+                <h3>First Responders Network</h3>
+                <p>
+                  Local volunteers who assist with rescue operations,
+                  evacuation, and emergency response.
                 </p>
-                <div style={{ marginTop: "12px", fontWeight: "bold", color: "#2563eb", fontSize: "13px" }}>
+                <div className="volunteer-stat">
                   732 Districts Covered
                 </div>
               </div>
 
-              <div style={{ background: "#f8fafc", padding: "20px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
-                <span style={{ fontSize: "28px" }}>🏥</span>
-                <h3 style={{ marginTop: "10px", fontSize: "16px" }}>Medical Relief Brigades</h3>
-                <p style={{ fontSize: "13px", color: "#64748b", marginTop: "6px" }}>
-                  Volunteer physicians and paramedics trained in mass casualty triage, waterborne disease prevention, and emergency trauma care.
+              <div className="volunteer-card">
+                <h3>Medical Relief Teams</h3>
+                <p>
+                  Medical volunteers who provide first aid, emergency
+                  treatment, and support during disaster situations.
                 </p>
-                <div style={{ marginTop: "12px", fontWeight: "bold", color: "#16a34a", fontSize: "13px" }}>
+                <div className="volunteer-stat">
                   8,000+ Registered First Aiders
                 </div>
               </div>
 
-              <div style={{ background: "#f8fafc", padding: "20px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
-                <span style={{ fontSize: "28px" }}>🚚</span>
-                <h3 style={{ marginTop: "10px", fontSize: "16px" }}>Logistics & Supply Convoy</h3>
-                <p style={{ fontSize: "13px", color: "#64748b", marginTop: "6px" }}>
-                  Field transport coordinators managing truck dispatches and boat ferries from central storage depots to flood cut-off pockets.
+              <div className="volunteer-card">
+                <h3>Logistics & Supply Teams</h3>
+                <p>
+                  Teams responsible for transporting essential supplies
+                  from storage centres to affected areas.
                 </p>
-                <div style={{ marginTop: "12px", fontWeight: "bold", color: "#d97706", fontSize: "13px" }}>
+                <div className="volunteer-stat">
                   24/7 Dispatch Readiness
                 </div>
               </div>
             </div>
 
-            <div style={{ marginTop: "30px", background: "#eff6ff", padding: "20px", borderRadius: "10px", border: "1px solid #bfdbfe", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div
+              style={{
+                marginTop: "30px",
+                background: "#eff6ff",
+                padding: "20px",
+                borderRadius: "10px",
+                border: "1px solid #bfdbfe",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
               <div>
-                <h4 style={{ color: "#1e40af", fontSize: "15px" }}>Join the Disaster Response Network</h4>
-                <p style={{ color: "#3b82f6", fontSize: "13px", marginTop: "4px" }}>
-                  Register as a community volunteer to receive real-time relief mobilization alerts.
+                <h4 style={{ color: "#1e40af", fontSize: "15px" }}>
+                  Join the Disaster Response Network
+                </h4>
+                <p
+                  style={{
+                    color: "#3b82f6",
+                    fontSize: "13px",
+                    marginTop: "4px",
+                  }}
+                >
+                  Contact the response team to learn about volunteer
+                  registration.
                 </p>
               </div>
+
               <button
                 className="btn-submit"
                 onClick={() => setActivePage("Report Disaster")}
@@ -236,10 +272,12 @@ function App() {
           </section>
         )}
 
-        {/* Footer */}
         <footer className="footer">
-          Disaster Resource Tracker · India 🇮🇳
-          <span>Connecting 732 districts, 6,876 historical flood events, and real-time relief allocation.</span>
+          Disaster Resource Tracker · India
+          <span>
+            Connecting 732 districts, 6,876 historical flood events,
+            and relief resources.
+          </span>
         </footer>
       </main>
     </div>
