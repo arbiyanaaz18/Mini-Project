@@ -698,9 +698,10 @@ if not isinstance(data, dict):
 def update_resource(resource_id):
     conn = None
     try:
-        data = request.get_json()
-        if not data:
-            return jsonify({"error": "Request body must be a valid JSON object."}), 400
+       data = request.get_json(silent=True)
+
+if not isinstance(data, dict):
+    return jsonify({"error": "Request body must be a valid JSON object."}), 400
 
         engine = get_engine_system()
         conn = get_db()
@@ -873,9 +874,10 @@ def delete_resource(resource_id):
 def submit_resource_request():
     conn = None
     try:
-        data = request.get_json()
-        if not data:
-            return jsonify({"error": "Request body must be a valid JSON object."}), 400
+       data = request.get_json(silent=True)
+
+if not isinstance(data, dict):
+    return jsonify({"error": "Request body must be a valid JSON object."}), 400
 
         missing = missing_field(data, [
             "district_id", "resource_id", "requester_name",
@@ -1097,9 +1099,10 @@ def get_resource_requests():
 def review_resource_request(request_id):
     conn = None
     try:
-        data = request.get_json()
-        if not data:
-            return jsonify({"error": "Request body must be a valid JSON object."}), 400
+        data = request.get_json(silent=True)
+
+if not isinstance(data, dict):
+    return jsonify({"error": "Request body must be a valid JSON object."}), 400
 
         status_raw = data.get("status")
         if not status_raw or not str(status_raw).strip():
@@ -1251,9 +1254,10 @@ def review_resource_request(request_id):
 def report_incident():
     conn = None
     try:
-        data = request.get_json()
-        if not data:
-            return jsonify({"error": "Request body must be a valid JSON object."}), 400
+        data = request.get_json(silent=True)
+
+if not isinstance(data, dict):
+    return jsonify({"error": "Request body must be a valid JSON object."}), 400
 
         missing = missing_field(data, [
             "district_id", "reporter_name", "reporter_phone", "severity_level", "description",
