@@ -1,45 +1,25 @@
-"""
-Database connection and schema definitions for Disaster Resource Tracker.
-Uses SQLite with strict foreign key constraints and indexed queries.
-"""
-
 import os
 import sqlite3
 
-# Path to the SQLite database file
 BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BACKEND_DIR, "disaster_tracker.db")
 
+
 def get_db_connection(db_path=None):
-    """
-    Establish and return a connection to the SQLite database.
-    Enforces foreign key constraints and dictionary-like row access.
-    """
-    path = db_path if db_path else DB_PATH
-    conn = sqlite3.connect(path)
-    # Enable foreign key enforcement for every connection
+    conn = sqlite3.connect(db_path or DB_PATH)
     conn.execute("PRAGMA foreign_keys = ON;")
     conn.row_factory = sqlite3.Row
     return conn
 
 
-def create_schema(conn):
+TABLES = [
     """
-    Creates all relational tables, foreign key constraints,
-    check constraints, and performance indexes.
-    """
-    cursor = conn.cursor()
-
-    # 1. States Master Table
-    cursor.execute("""
     CREATE TABLE IF NOT EXISTS states (
         state_id INTEGER PRIMARY KEY AUTOINCREMENT,
         state_name TEXT UNIQUE NOT NULL COLLATE NOCASE
     );
-    """)
-
-    # 2. Districts Master & Risk Profile Table (Integrated from Datasets 1, 2, 3)
-    cursor.execute("""
+    """,
+    """
     CREATE TABLE IF NOT EXISTS districts (
         district_id INTEGER PRIMARY KEY AUTOINCREMENT,
         district_name TEXT NOT NULL COLLATE NOCASE,
@@ -57,10 +37,8 @@ def create_schema(conn):
         FOREIGN KEY (state_id) REFERENCES states (state_id) ON DELETE RESTRICT,
         UNIQUE (district_name, state_id)
     );
-    """)
-
-    # 3. Flood Events Table (Integrated from Dataset 4: India Flood Inventory)
-    cursor.execute("""
+    """,
+    """
     CREATE TABLE IF NOT EXISTS flood_events (
         event_id INTEGER PRIMARY KEY AUTOINCREMENT,
         uei TEXT UNIQUE NOT NULL,
@@ -80,10 +58,8 @@ def create_schema(conn):
         district_lgd_codes TEXT,
         state_codes TEXT
     );
-    """)
-
-    # 4. Annual Disaster Impact Table (Integrated from Dataset 5: Disaster Dataset 1)
-    cursor.execute("""
+    """,
+    """
     CREATE TABLE IF NOT EXISTS annual_impact (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         year TEXT UNIQUE NOT NULL,
@@ -92,10 +68,8 @@ def create_schema(conn):
         houses_damaged INTEGER NOT NULL,
         cropped_area_affected_lakh_ha REAL NOT NULL
     );
-    """)
-
-    # 5. Resources Inventory Table (Disaster Resource Management)
-    cursor.execute("""
+    """,
+    """
     CREATE TABLE IF NOT EXISTS resources (
         resource_id INTEGER PRIMARY KEY AUTOINCREMENT,
         resource_name TEXT NOT NULL,
@@ -108,10 +82,8 @@ def create_schema(conn):
         status TEXT NOT NULL DEFAULT 'Available' CHECK (status IN ('Available', 'Low Stock', 'Critical')),
         is_demo_data INTEGER NOT NULL DEFAULT 1 CHECK (is_demo_data IN (0, 1))
     );
-    """)
-
-    # 6. Resource Requests Table (Workflow & Approvals)
-    cursor.execute("""
+    """,
+    """
     CREATE TABLE IF NOT EXISTS resource_requests (
         request_id INTEGER PRIMARY KEY AUTOINCREMENT,
         district_id INTEGER NOT NULL,
@@ -129,10 +101,8 @@ def create_schema(conn):
         FOREIGN KEY (district_id) REFERENCES districts (district_id) ON DELETE CASCADE,
         FOREIGN KEY (resource_id) REFERENCES resources (resource_id) ON DELETE RESTRICT
     );
-    """)
-
-    # 7. Reported Incidents Table (Citizen/Field Disaster Reporting)
-    cursor.execute("""
+    """,
+    """
     CREATE TABLE IF NOT EXISTS reported_incidents (
         incident_id INTEGER PRIMARY KEY AUTOINCREMENT,
         district_id INTEGER,
@@ -146,16 +116,23 @@ def create_schema(conn):
         verification_status TEXT NOT NULL DEFAULT 'Unverified' CHECK (verification_status IN ('Unverified', 'Verified', 'Resolved')),
         FOREIGN KEY (district_id) REFERENCES districts (district_id) ON DELETE SET NULL
     );
-    """)
+    """,
+]
 
-    # 8. Indexes for Performance and Query Optimization
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_districts_state ON districts (state_id);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_districts_risk ON districts (risk_tier);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_state ON flood_events (state_name);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_events_start ON flood_events (start_date);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_requests_status ON resource_requests (status);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_requests_district ON resource_requests (district_id);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_requests_resource ON resource_requests (resource_id);")
-    cursor.execute("CREATE INDEX IF NOT EXISTS idx_incidents_district ON reported_incidents (district_id);")
+INDEXES = [
+    "CREATE INDEX IF NOT EXISTS idx_districts_state ON districts (state_id);",
+    "CREATE INDEX IF NOT EXISTS idx_districts_risk ON districts (risk_tier);",
+    "CREATE INDEX IF NOT EXISTS idx_events_state ON flood_events (state_name);",
+    "CREATE INDEX IF NOT EXISTS idx_events_start ON flood_events (start_date);",
+    "CREATE INDEX IF NOT EXISTS idx_requests_status ON resource_requests (status);",
+    "CREATE INDEX IF NOT EXISTS idx_requests_district ON resource_requests (district_id);",
+    "CREATE INDEX IF NOT EXISTS idx_requests_resource ON resource_requests (resource_id);",
+    "CREATE INDEX IF NOT EXISTS idx_incidents_district ON reported_incidents (district_id);",
+]
 
+
+def create_schema(conn):
+    cursor = conn.cursor()
+    for statement in TABLES + INDEXES:
+        cursor.execute(statement)
     conn.commit()
