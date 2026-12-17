@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { getDistricts, reportIncident, getIncidents } from "../services/api";
-
+import {
+  getDistricts,
+  reportIncident,
+  getIncidents,
+} from "../services/api";
 export default function ReportDisasterView() {
   const [districts, setDistricts] = useState([]);
   const [incidents, setIncidents] = useState([]);
-
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
@@ -22,6 +24,7 @@ export default function ReportDisasterView() {
 
   const loadData = () => {
     setLoading(true);
+
     Promise.all([getDistricts(), getIncidents()])
       .then(([distData, incData]) => {
         setDistricts(distData.districts || []);
@@ -41,31 +44,43 @@ export default function ReportDisasterView() {
   const handleSubmit = (e) => {
     e.preventDefault();
     setError(null);
+    setSuccessMsg(null);
 
     if (!formData.district_id) {
       setError("Please select the affected district.");
       return;
     }
-    if (!formData.reporter_name.trim() || formData.reporter_name.trim().length < 2) {
-      setError("Please provide a valid reporter name (at least 2 characters).");
-      return;
-    }
-    if (!formData.reporter_phone.trim()) {
-      setError("Please provide a contact phone number.");
-      return;
-    }
-    if (!formData.description.trim()) {
-      setError("Please describe the incident details.");
+
+    if (
+      !formData.reporter_name.trim() ||
+      formData.reporter_name.trim().length < 2
+    ) {
+      setError("Please enter a valid name.");
       return;
     }
 
-    const affected = parseInt(formData.estimated_affected_people, 10);
+    if (!formData.reporter_phone.trim()) {
+      setError("Please enter a contact number.");
+      return;
+    }
+
+    if (!formData.description.trim()) {
+      setError("Please describe the incident.");
+      return;
+    }
+
+    const affected = parseInt(
+      formData.estimated_affected_people,
+      10
+    );
+
     if (isNaN(affected) || affected < 0) {
-      setError("Estimated affected people must be a non-negative number.");
+      setError("Enter a valid number of affected people.");
       return;
     }
 
     setSubmitting(true);
+
     reportIncident({
       district_id: parseInt(formData.district_id, 10),
       reporter_name: formData.reporter_name.trim(),
@@ -76,8 +91,8 @@ export default function ReportDisasterView() {
       description: formData.description.trim(),
     })
       .then(() => {
-        setSubmitting(false);
-        setSuccessMsg("Disaster incident logged successfully into response dispatch system.");
+        setSuccessMsg("Incident report submitted successfully.");
+
         setFormData({
           district_id: "",
           reporter_name: "",
@@ -87,24 +102,25 @@ export default function ReportDisasterView() {
           estimated_affected_people: "0",
           description: "",
         });
+
         loadData();
-        setTimeout(() => setSuccessMsg(null), 5000);
       })
       .catch((err) => {
-        setSubmitting(false);
         setError(err.message);
+      })
+      .finally(() => {
+        setSubmitting(false);
       });
   };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-      {/* Incident Intake Form Panel */}
       <div className="panel">
         <div className="panel-heading">
           <div>
-            <h2>⚠ Report Active Disaster Incident</h2>
+            <h2>Report a Disaster</h2>
             <p style={{ color: "#64748b", fontSize: "13px", marginTop: "4px" }}>
-              Citizen and volunteer observation intake. Validated data is flagged for emergency verification.
+              Submit information about a disaster for review by the response team.
             </p>
           </div>
         </div>
@@ -117,18 +133,24 @@ export default function ReportDisasterView() {
 
         {error && (
           <div className="alert-banner alert-error">
-            <div><strong>Error:</strong> {error}</div>
+            <div>
+              <strong>Error:</strong> {error}
+            </div>
           </div>
         )}
 
         <form onSubmit={handleSubmit} style={{ marginTop: "15px" }}>
           <div className="form-grid">
             <div className="form-group">
-              <label className="form-label">Affected District & State *</label>
+              <label className="form-label">
+                Affected District & State *
+              </label>
               <select
                 className="form-control"
                 value={formData.district_id}
-                onChange={(e) => setFormData({ ...formData, district_id: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, district_id: e.target.value })
+                }
                 required
               >
                 <option value="">Select District</option>
@@ -141,17 +163,19 @@ export default function ReportDisasterView() {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Disaster Phenomenon *</label>
+              <label className="form-label">Disaster Type *</label>
               <select
                 className="form-control"
                 value={formData.disaster_type}
-                onChange={(e) => setFormData({ ...formData, disaster_type: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, disaster_type: e.target.value })
+                }
               >
                 <option value="Flood">Riverine Flood</option>
-                <option value="Heavy Rains">Extreme Cloudburst / Heavy Rains</option>
-                <option value="Inundation">Urban Waterlogging & Inundation</option>
+                <option value="Heavy Rains">Heavy Rains</option>
+                <option value="Inundation">Urban Waterlogging</option>
                 <option value="Embankment Breach">Embankment / Dam Breach</option>
-                <option value="Landslide">Flood-Induced Landslide</option>
+                <option value="Landslide">Landslide</option>
               </select>
             </div>
 
@@ -160,24 +184,33 @@ export default function ReportDisasterView() {
               <select
                 className="form-control"
                 value={formData.severity_level}
-                onChange={(e) => setFormData({ ...formData, severity_level: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, severity_level: e.target.value })
+                }
               >
-                <option value="Critical">Critical (Immediate life threat / water rising)</option>
-                <option value="Severe">Severe (Major structural damage / cut off)</option>
-                <option value="Moderate">Moderate (Partial submersion / disruption)</option>
-                <option value="Minor">Minor (Localized pooling / precautionary)</option>
+                <option value="Critical">Critical</option>
+                <option value="Severe">Severe</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Minor">Minor</option>
               </select>
             </div>
 
             <div className="form-group">
-              <label className="form-label">Estimated People Stranded / Affected</label>
+              <label className="form-label">
+                Estimated People Affected
+              </label>
               <input
                 type="number"
                 min="0"
                 className="form-control"
                 placeholder="e.g. 50"
                 value={formData.estimated_affected_people}
-                onChange={(e) => setFormData({ ...formData, estimated_affected_people: e.target.value })}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    estimated_affected_people: e.target.value,
+                  })
+                }
               />
             </div>
 
@@ -188,67 +221,86 @@ export default function ReportDisasterView() {
                 className="form-control"
                 placeholder="Full Name"
                 value={formData.reporter_name}
-                onChange={(e) => setFormData({ ...formData, reporter_name: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, reporter_name: e.target.value })
+                }
                 required
               />
             </div>
 
             <div className="form-group">
-              <label className="form-label">Contact Phone Number *</label>
+              <label className="form-label">Contact Number *</label>
               <input
                 type="text"
                 className="form-control"
-                placeholder="e.g. +91 9876543210 (10-15 digits)"
+                placeholder="Enter your phone number"
                 value={formData.reporter_phone}
-                onChange={(e) => setFormData({ ...formData, reporter_phone: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, reporter_phone: e.target.value })
+                }
                 required
               />
             </div>
 
             <div className="form-group form-full">
-              <label className="form-label">Ground Situation Description *</label>
+              <label className="form-label">
+                Incident Description *
+              </label>
               <textarea
                 className="form-control"
-                placeholder="Specify precise location, landmark, water depth, road blockages, or emergency needs..."
+                placeholder="Describe the location, situation, damage, or assistance required..."
                 value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, description: e.target.value })
+                }
                 required
               />
             </div>
           </div>
 
-          <div style={{ marginTop: "18px", display: "flex", justifyContent: "flex-end" }}>
-            <button type="submit" className="btn-submit" disabled={submitting}>
-              {submitting ? "Transmitting Incident..." : "Submit Incident Report →"}
+          <div
+            style={{
+              marginTop: "18px",
+              display: "flex",
+              justifyContent: "flex-end",
+            }}
+          >
+            <button
+              type="submit"
+              className="btn-submit"
+              disabled={submitting}
+            >
+              {submitting ? "Submitting..." : "Submit Incident Report →"}
             </button>
           </div>
         </form>
       </div>
 
-      {/* Incident Log Table */}
       <div className="panel">
         <div className="panel-heading">
           <div>
-            <h2>📡 Community Incident Log & Field Reports</h2>
+            <h2>Community Incident Reports</h2>
             <p style={{ color: "#64748b", fontSize: "13px", marginTop: "4px" }}>
-              Newest incoming reports listed first for field coordinator verification.
+              Recent reports submitted by citizens and volunteers.
             </p>
           </div>
+
           <span className="badge badge-unverified">
-            Total Logged: {incidents.length}
+            Total Reports: {incidents.length}
           </span>
         </div>
 
         {loading ? (
           <div className="loading-state">
             <div className="spinner"></div>
-            <p>Loading field incident reports...</p>
+            <p>Loading incident reports...</p>
           </div>
         ) : incidents.length === 0 ? (
           <div className="empty-state">
-            <p style={{ fontSize: "32px" }}>📡</p>
-            <h3>No Community Incidents Reported</h3>
-            <p>Use the form above to log field observations of active flooding or infrastructure hazards.</p>
+            <h3>No Incident Reports Found</h3>
+            <p>
+              Submitted reports will appear here.
+            </p>
           </div>
         ) : (
           <div className="table-container">
@@ -257,7 +309,7 @@ export default function ReportDisasterView() {
                 <tr>
                   <th>Timestamp</th>
                   <th>Location</th>
-                  <th>Phenomenon</th>
+                  <th>Disaster Type</th>
                   <th>Severity</th>
                   <th>Affected</th>
                   <th>Reporter</th>
@@ -265,17 +317,27 @@ export default function ReportDisasterView() {
                   <th>Verification</th>
                 </tr>
               </thead>
+
               <tbody>
                 {incidents.map((inc) => (
                   <tr key={inc.incident_id}>
                     <td>
-                      <small style={{ color: "#64748b" }}>{inc.reported_at}</small>
+                      <small style={{ color: "#64748b" }}>
+                        {inc.reported_at}
+                      </small>
                     </td>
+
                     <td>
-                      <strong>{inc.district_name || `District #${inc.district_id}`}</strong>
-                      <div style={{ fontSize: "11px", color: "#64748b" }}>{inc.state_name}</div>
+                      <strong>
+                        {inc.district_name || `District #${inc.district_id}`}
+                      </strong>
+                      <div style={{ fontSize: "11px", color: "#64748b" }}>
+                        {inc.state_name}
+                      </div>
                     </td>
+
                     <td>{inc.disaster_type}</td>
+
                     <td>
                       <span
                         className={
@@ -291,14 +353,24 @@ export default function ReportDisasterView() {
                         {inc.severity_level}
                       </span>
                     </td>
-                    <td>{inc.estimated_affected_people || 0} people</td>
+
+                    <td>
+                      {inc.estimated_affected_people || 0} people
+                    </td>
+
                     <td>
                       <div>{inc.reporter_name}</div>
-                      <small style={{ color: "#64748b" }}>{inc.reporter_phone}</small>
+                      <small style={{ color: "#64748b" }}>
+                        {inc.reporter_phone}
+                      </small>
                     </td>
+
                     <td style={{ maxWidth: "250px" }}>
-                      <span style={{ fontSize: "12px", color: "#334155" }}>{inc.description}</span>
+                      <span style={{ fontSize: "12px", color: "#334155" }}>
+                        {inc.description}
+                      </span>
                     </td>
+
                     <td>
                       <span className="badge badge-unverified">
                         {inc.verification_status}
@@ -314,3 +386,8 @@ export default function ReportDisasterView() {
     </div>
   );
 }
+
+
+
+
+Save the file and test:
