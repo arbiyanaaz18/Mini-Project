@@ -606,9 +606,10 @@ def get_resource_by_id(resource_id):
 def add_resource():
     conn = None
     try:
-        data = request.get_json()
-        if not data:
-            return jsonify({"error": "Request body must be a valid JSON object."}), 400
+        data = request.get_json(silent=True)
+
+if not isinstance(data, dict):
+    return jsonify({"error": "Request body must be a valid JSON object."}), 400
 
         missing = missing_field(
             data, ["resource_name", "category", "unit", "total_quantity", "warehouse_location"]
