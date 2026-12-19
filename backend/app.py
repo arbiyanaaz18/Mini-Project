@@ -603,17 +603,15 @@ def get_resource_by_id(resource_id):
 
 
 @app.route("/api/resources", methods=["POST"])
-def add_resource():
-    conn = None
     try:
-               data = request.get_json(silent=True)
+        data = request.get_json(silent=True)
 
         if not isinstance(data, dict):
             return jsonify({"error": "Request body must be a valid JSON object."}), 400
 
-        missing = missing_field(
-            data, ["resource_name", "category", "unit", "total_quantity", "warehouse_location"]
-        )
+        missing = missing_field(data, [
+            # Keep your existing field names here
+        ])
         if missing:
             return jsonify({"error": f"Missing required field: '{missing}'."}), 400
 
@@ -695,19 +693,19 @@ def add_resource():
 
 
 @app.route("/api/resources/<int:resource_id>", methods=["PUT"])
-@app.route("/api/resources/<int:resource_id>", methods=["PUT"])
 def update_resource(resource_id):
     conn = None
     try:
         data = request.get_json(silent=True)
 
         if not isinstance(data, dict):
-            return jsonify({"error": "Request body must be a valid JSON object."}), 400
+            return jsonify({
+                "error": "Request body must be a valid JSON object."
+            }), 400
 
         engine = get_engine_system()
         conn = get_db()
         cursor = conn.cursor()
-
         cursor.execute("SELECT * FROM resources WHERE resource_id = ?;", (resource_id,))
         existing = cursor.fetchone()
         if not existing:
@@ -878,7 +876,9 @@ def submit_resource_request():
         data = request.get_json(silent=True)
 
         if not isinstance(data, dict):
-            return jsonify({"error": "Request body must be a valid JSON object."}), 400
+            return jsonify({
+                "error": "Request body must be a valid JSON object."
+            }), 400
 
         missing = missing_field(data, [
             "district_id", "resource_id", "requester_name",
